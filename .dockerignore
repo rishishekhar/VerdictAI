@@ -1,0 +1,29 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Git and IDE
+.git/
+.vscode/
+
+# Frontend dependencies and build output
+node_modules/
+.next/
+
+# Local databases and logs
+*.db
+*.sqlite3
+*.log
+
+# Python packaging artifacts
+*.egg-info/
+build/
+dist/
