@@ -1,0 +1,24 @@
+name: VerdictAI CI
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Docker Images
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout repository
+      - name: Checkout Code
+        uses: actions/checkout@v6
+
+      # Build backend Docker image
+      - name: Build Backend Image
+        run: docker build -f backend/Dockerfile -t verdictai-backend:latest .
+
+      # Build frontend Docker image
+      - name: Build Frontend Image
+        run: docker build -f frontend/Dockerfile -t verdictai-frontend:latest ./frontend
