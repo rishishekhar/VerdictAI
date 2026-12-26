@@ -4,14 +4,15 @@ on: [push, pull_request, workflow_dispatch]
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   build:
-    name: Build Docker Images
+    name: Build and Push Docker Images
     runs-on: ubuntu-latest
 
     steps:
-      # Checkout repository
+      # Download VerdictAI source code
       - name: Checkout Code
         uses: actions/checkout@v6
 
@@ -22,3 +23,29 @@ jobs:
       # Build frontend Docker image
       - name: Build Frontend Image
         run: docker build -f frontend/Dockerfile -t verdictai-frontend:latest ./frontend
+
+      # Authenticate with Azure using OIDC
+      - name: Azure Login
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # Authenticate Docker with Azure Container Registry
+      - name: Login to ACR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        run: az acr login --name verdictaiacrdev
+
+      # Push both Docker images
+      - name: Push Images to ACR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        run: |
+          ACR_SERVER=$(az acr show --name verdictaiacrdev --query loginServer -o tsv)
+
+          docker tag verdictai-backend:latest "$ACR_SERVER/verdictai-backend:${GITHUB_SHA}"
+          docker tag verdictai-frontend:latest "$ACR_SERVER/verdictai-frontend:${GITHUB_SHA}"
+
+          docker push "$ACR_SERVER/verdictai-backend:${GITHUB_SHA}"
+          docker push "$ACR_SERVER/verdictai-frontend:${GITHUB_SHA}"
