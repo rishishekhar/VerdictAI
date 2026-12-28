@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+  - namespace.yaml
+
+images:
+  - name: verdictai-backend
+    newName: verdictaiacrdev-abe9a7drd7ehf8gm.azurecr.io/verdictai-backend
+    newTag: f180b284f874bcf3d3df59cdc1d1c32bc3f07b57
+
+  - name: verdictai-frontend
+    newName: verdictaiacrdev-abe9a7drd7ehf8gm.azurecr.io/verdictai-frontend
+    newTag: f180b284f874bcf3d3df59cdc1d1c32bc3f07b57

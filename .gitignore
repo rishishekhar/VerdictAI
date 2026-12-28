@@ -1,3 +1,25 @@
+# Python
 backend/.venv/
+*.egg-info/
 __pycache__/
+
+# Environment variables
 .env
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log
+crash.*.log
+
+# Private keys and credentials
+*.pem
+*.key
+
+# Downloaded third-party Helm charts
+/infrastructure/argocd/argo-cd/

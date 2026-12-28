@@ -1,0 +1,23 @@
+# VerdictAI Argo CD configuration
+# Chart version: 10.20.14
+
+global:
+  domain: argocd.verdictai.local
+
+server:
+  service:
+    type: ClusterIP
+
+  replicas: 1
+
+controller:
+  replicas: 1
+
+repoServer:
+  replicas: 1
+
+applicationSet:
+  replicas: 1
+
+redis:
+  enabled: true

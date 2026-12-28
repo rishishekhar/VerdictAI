@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: verdictai-backend
+  labels:
+    app: verdictai-backend
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: verdictai-backend
+
+  template:
+    metadata:
+      labels:
+        app: verdictai-backend
+
+    spec:
+      containers:
+        - name: backend
+          image: verdictai-backend:latest
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 8000
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          # Restart container if it becomes unresponsive
+          livenessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 15
+
+          # Send traffic only when container is ready
+          readinessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 5
