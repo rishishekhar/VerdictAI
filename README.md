@@ -32,17 +32,7 @@ cd VerdictAI
 
 ## Configure local services
 
-Create a `.env` file in the project root with local-only values:
-
-```env
-POSTGRES_USER=verdictai
-POSTGRES_PASSWORD=local-dev-only
-POSTGRES_HOST=localhost
-POSTGRES_PORT=5432
-POSTGRES_DB=verdictai
-```
-
-This file is ignored by Git. Do not reuse the example password elsewhere.
+Create a `.env` file in the project root and set the local database values required by Docker Compose (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT`, and `POSTGRES_DB`). Keep those values local; `.env` is ignored by Git. Never reuse a local database password in Azure.
 
 Validate the Compose configuration and start PostgreSQL and Redis:
 
@@ -112,3 +102,15 @@ Docker Compose runs PostgreSQL and Redis. FastAPI and Next.js run in separate de
 ## AKS PostgreSQL authentication
 
 The AKS backend uses its federated workload identity to obtain a Microsoft Entra token for each new PostgreSQL connection. It does not use `POSTGRES_PASSWORD`; local development continues to use the `.env` password. The backend identity has runtime-only database permissions, so run Alembic migrations separately as a database administrator.
+
+## AKS runtime configuration
+
+AKS runtime settings are stored in Azure App Configuration and synchronized into Kubernetes ConfigMaps by the Azure App Configuration Kubernetes Provider. Terraform also provisions a private Key Vault and grants the provider identity read-only access through Workload Identity. No runtime setting values or secret values belong in Git.
+
+For the `dev` label in App Configuration, add `BACKEND_HOST`, `BACKEND_PORT`, `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, and `POSTGRES_USER` for the backend, plus `API_BASE_URL` for the frontend. The backend authenticates to PostgreSQL with Microsoft Entra; do not set `POSTGRES_PASSWORD`.
+
+Backend secrets can be added as App Configuration Key Vault references with keys prefixed `APP_SECRET_`. The provider resolves those references from Key Vault into a Kubernetes Secret. Store secret values only in Key Vault.
+
+Terraform outputs the App Configuration endpoint and Key Vault URI. The nonsecret App Configuration endpoint is referenced by the Kubernetes provider resource; the setting values and secrets remain outside the repository. Apply the Terraform infrastructure before syncing the Argo CD application so the provider extension and its custom resource definition are installed first.
+
+Because the workloads consume these values as environment variables, restart the affected Deployment after changing a setting or rotating a secret.
