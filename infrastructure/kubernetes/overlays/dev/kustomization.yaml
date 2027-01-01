@@ -10,7 +10,7 @@ resources:
 images:
   - name: verdictai-backend
     newName: verdictaiacrdev-abe9a7drd7ehf8gm.azurecr.io/verdictai-backend
-    newTag: 28bf80d750ac5d03280ab5c05ac739e857d85f2b
+    newTag: fa8dbf2668e4bc7ac075c7c6968ba93bea343411
 
   - name: verdictai-frontend
     newName: verdictaiacrdev-abe9a7drd7ehf8gm.azurecr.io/verdictai-frontend
