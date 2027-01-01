@@ -10,6 +10,7 @@ from database import Base
 
 class ClaimRecord(Base):
     __tablename__ = "claims"
+    __table_args__ = {"schema": "verdictai"}
 
     claim_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     policy_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)

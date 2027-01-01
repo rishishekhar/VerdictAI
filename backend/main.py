@@ -1,5 +1,8 @@
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Depends, HTTPException
-from database import get_session
+from database import close_database, get_session
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -7,7 +10,14 @@ from model.claim import ClaimsValidationResponse
 from model.claim_record import ClaimRecord
 from schema.claim import ClaimInput
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
+    yield
+    await close_database()
+
+
+app = FastAPI(lifespan=lifespan)
 
 @app.get("/health")
 def health():

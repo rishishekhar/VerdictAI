@@ -4,7 +4,7 @@ from sqlalchemy import engine_from_config, pool
 
 from alembic import context
 
-from database import Base, database_url
+from database import database_url
 from model.claim_record import ClaimRecord
 
 # this is the Alembic Config object, which provides
@@ -24,7 +24,13 @@ if config.config_file_name is not None:
 # for 'autogenerate' support
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
-target_metadata = Base.metadata
+target_metadata = ClaimRecord.metadata
+
+
+def include_name(name, type_, parent_names):
+    if type_ == "schema":
+        return name == "verdictai"
+    return parent_names.get("schema_name") == "verdictai"
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
@@ -50,9 +56,13 @@ def run_migrations_offline() -> None:
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
+        include_schemas=True,
+        include_name=include_name,
+        version_table_schema="verdictai",
     )
 
     with context.begin_transaction():
+        context.execute("CREATE SCHEMA IF NOT EXISTS verdictai")
         context.run_migrations()
 
 
@@ -64,9 +74,16 @@ def run_migrations_online() -> None:
     )
 
     with connectable.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata)
+        context.configure(
+            connection=connection,
+            target_metadata=target_metadata,
+            include_schemas=True,
+            include_name=include_name,
+            version_table_schema="verdictai",
+        )
 
         with context.begin_transaction():
+            context.execute("CREATE SCHEMA IF NOT EXISTS verdictai")
             context.run_migrations()
 
     connectable.dispose()

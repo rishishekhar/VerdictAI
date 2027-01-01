@@ -72,3 +72,12 @@ resource "azurerm_private_endpoint" "postgres" {
     project     = "VerdictAI"
   }
 }
+
+# Application database for VerdictAI
+resource "azurerm_postgresql_flexible_server_database" "verdictai" {
+  name      = "verdictai"
+  server_id = azurerm_postgresql_flexible_server.verdictai.id
+
+  charset   = "UTF8"
+  collation = "en_US.utf8"
+}
