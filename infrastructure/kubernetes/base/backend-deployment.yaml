@@ -17,8 +17,10 @@ spec:
     metadata:
       labels:
         app: verdictai-backend
+        azure.workload.identity/use: "true"
 
     spec:
+      serviceAccountName: verdictai-backend
       containers:
         - name: backend
           image: verdictai-backend:latest

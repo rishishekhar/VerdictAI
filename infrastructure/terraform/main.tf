@@ -53,3 +53,8 @@ resource "azurerm_role_assignment" "aks_acr_reader" {
   principal_id         = azurerm_kubernetes_cluster.verdictai.kubelet_identity[0].object_id
   principal_type       = "ServicePrincipal"
 }
+
+# Reference the AKS-managed resource group dynamically
+data "azurerm_resource_group" "aks_nodes" {
+  name = azurerm_kubernetes_cluster.verdictai.node_resource_group
+}
