@@ -24,6 +24,13 @@ spec:
           image: verdictai-frontend:latest
           imagePullPolicy: Always
 
+          env:
+            - name: API_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: verdictai-frontend-config
+                  key: API_BASE_URL
+
           ports:
             - containerPort: 3000
 

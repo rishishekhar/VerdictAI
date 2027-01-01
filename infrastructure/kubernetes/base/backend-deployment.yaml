@@ -26,19 +26,12 @@ spec:
           image: verdictai-backend:latest
           imagePullPolicy: Always
 
-          env:
-            - name: BACKEND_HOST
-              value: "0.0.0.0"
-            - name: BACKEND_PORT
-              value: "8000"
-            - name: POSTGRES_HOST
-              value: "psql-verdictai-dev.postgres.database.azure.com"
-            - name: POSTGRES_PORT
-              value: "5432"
-            - name: POSTGRES_DB
-              value: "verdictai"
-            - name: POSTGRES_USER
-              value: "id-verdictai-backend-dev"
+          envFrom:
+            - configMapRef:
+                name: verdictai-backend-config
+            - secretRef:
+                name: verdictai-backend-secrets
+                optional: true
 
           ports:
             - containerPort: 8000

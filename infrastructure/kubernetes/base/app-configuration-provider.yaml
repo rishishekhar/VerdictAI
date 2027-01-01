@@ -1,0 +1,57 @@
+apiVersion: azconfig.io/v1
+kind: AzureAppConfigurationProvider
+metadata:
+  name: verdictai-backend-config
+spec:
+  endpoint: https://appcs-verdictai-dev-8f630a18.azconfig.io
+  target:
+    configMapName: verdictai-backend-config
+  auth:
+    workloadIdentity:
+      serviceAccountName: verdictai-config-provider
+  configuration:
+    selectors:
+      - keyFilter: BACKEND_HOST
+        labelFilter: dev
+      - keyFilter: BACKEND_PORT
+        labelFilter: dev
+      - keyFilter: POSTGRES_HOST
+        labelFilter: dev
+      - keyFilter: POSTGRES_PORT
+        labelFilter: dev
+      - keyFilter: POSTGRES_DB
+        labelFilter: dev
+      - keyFilter: POSTGRES_USER
+        labelFilter: dev
+      - keyFilter: APP_SECRET_*
+        labelFilter: dev
+    refresh:
+      enabled: true
+      interval: 5m
+  secret:
+    target:
+      secretName: verdictai-backend-secrets
+      secretData:
+        type: default
+    auth:
+      workloadIdentity:
+        serviceAccountName: verdictai-config-provider
+---
+apiVersion: azconfig.io/v1
+kind: AzureAppConfigurationProvider
+metadata:
+  name: verdictai-frontend-config
+spec:
+  endpoint: https://appcs-verdictai-dev-8f630a18.azconfig.io
+  target:
+    configMapName: verdictai-frontend-config
+  auth:
+    workloadIdentity:
+      serviceAccountName: verdictai-config-provider
+  configuration:
+    selectors:
+      - keyFilter: API_BASE_URL
+        labelFilter: dev
+    refresh:
+      enabled: true
+      interval: 5m
